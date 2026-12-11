@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "All substitutions are formal (inner series have zero constant term); a series is normalized if it lies in $x+x^2\\mathbb{Q}[[x]]$; $f\\equiv g \\pmod m$ means every coefficient of $f-g$ is divisible by $m$. (i) The equation $A(3x^2)=2x^2+A(x)^2-2A(x)^3$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $A(x)^3\\equiv A(x^3)$ and $A(x)^2\\equiv x^2+2A(x^3) \\pmod 3$. (ii) The equation $B(x^2+2x^3+2B(x)^2)=3B(x)^2$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $B(x)^2\\equiv x^2+2x^3 \\pmod 9$. (iii) For every $f\\in\\mathbb{Z}[[x]]$ and every integer $k\\ge 0$, $f(x)^{3k}\\equiv f(x^3)^k \\pmod 3$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen PowerSeries\n\n/-- Formal substitution `f(g)` of power series, defined coefficientwise:\n`[x^n] f(g) = ∑_{k ≤ n} [x^k]f · [x^n] g^k`. This is the usual composition\nwhenever `g` has zero coefficient in degree 0 (the source: all substitutions\nare formal, with inner series vanishing at degree zero), which holds at every\nuse below. -/\nnoncomputable def pcomp {R : Type} [CommRing R] (f g : PowerSeries R) : PowerSeries R :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), coeff k f * coeff n (g ^ k)\n\n/-- `f ∈ x + x^2 R[[x]]`. -/\ndef Normalized {R : Type} [CommRing R] (f : PowerSeries R) : Prop :=\n  coeff 0 f = 0 ∧ coeff 1 f = 1\n\n/-- Equation (eq:A): `A(3x^2) = 2x^2 + A(x)^2 - 2A(x)^3`. -/\ndef EqA {R : Type} [CommRing R] (A : PowerSeries R) : Prop :=\n  pcomp A (C (3 : R) * X ^ 2) = C (2 : R) * X ^ 2 + A ^ 2 - C (2 : R) * A ^ 3\n\n/-- Equation (eq:B): `B(x^2 + 2x^3 + 2B(x)^2) = 3B(x)^2`. -/\ndef EqB {R : Type} [CommRing R] (B : PowerSeries R) : Prop :=\n  pcomp B (X ^ 2 + C (2 : R) * X ^ 3 + C (2 : R) * B ^ 2) = C (3 : R) * B ^ 2\n\n/-- Coefficientwise congruence modulo `m` in `ℤ[[x]]`. -/\ndef CongMod (m : ℤ) (f g : PowerSeries ℤ) : Prop :=\n  ∀ n : ℕ, m ∣ coeff n (f - g)\n\ndef wishpool_target_prop : Prop :=\n  -- (eq:A): unique normalized rational solution, integral, with (4.a), (4.b)\n  (∃ A : PowerSeries ℤ, Normalized A ∧\n      EqA (PowerSeries.map (Int.castRingHom ℚ) A) ∧\n      (∀ f : PowerSeries ℚ, Normalized f → EqA f →\n          f = PowerSeries.map (Int.castRingHom ℚ) A) ∧\n      CongMod 3 (A ^ 3) (pcomp A (X ^ 3)) ∧\n      CongMod 3 (A ^ 2) (X ^ 2 + C 2 * pcomp A (X ^ 3))) ∧\n  -- (eq:B): unique normalized rational solution, integral, with (eq:mod9)\n  (∃ B : PowerSeries ℤ, Normalized B ∧\n      EqB (PowerSeries.map (Int.castRingHom ℚ) B) ∧\n      (∀ f : PowerSeries ℚ, Normalized f → EqB f →\n          f = PowerSeries.map (Int.castRingHom ℚ) B) ∧\n      CongMod 9 (B ^ 2) (X ^ 2 + C 2 * X ^ 3)) ∧\n  -- (eq:allpowers)\n  (∀ f : PowerSeries ℤ, ∀ k : ℕ, CongMod 3 (f ^ (3 * k)) ((pcomp f (X ^ 3)) ^ k))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-37bd94bb9cd4bc78be3e2e2e9b5fe7b7a0d7ecb0",
+  "reading": {
+    "en": {
+      "contribution": "An integral lifting lemma solves the equations by a coefficient recursion with diagonal entry minus two; the numerators are even because the residual is congruent to the series evaluated at the square of the variable minus the square of the series, which vanishes in the ring of formal power series over the field with two elements (characteristic-two Frobenius). The mod 3 congruences then follow from the fact that, modulo a prime, raising a series to the power of that prime agrees with substituting the same power of the variable into the series, applied to the integral solution. The mod 9 congruence for the A389474 series is obtained by writing it as the variable plus the square of the variable times a quotient series, and using the identity stating that the inner argument of its functional equation, multiplied by one plus that inner argument times the quotient series evaluated at it, equals three times the square of the series, in which the second factor is an integral unit.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang. The congruences were conjectured by Paul D. Hanna in OEIS A389475 (Formulas (4.a) and (4.b)) and A389474 (Formulas (3) and (4)). The proof uses the standard Frobenius endomorphism (Stacks Project tag 0CC6).",
+      "motivation": "Paul D. Hanna's OEIS entries A389475 and A389474 define power series through functional equations involving substitution and list congruences for them. It is natural to first know that these equations determine a unique series with integer coefficients, and then to prove the congruences.",
+      "statement": "All substitutions are formal (inner series have zero constant term); a series is normalized if it lies in $x+x^2\\mathbb{Q}[[x]]$; $f\\equiv g \\pmod m$ means every coefficient of $f-g$ is divisible by $m$. (i) The equation $A(3x^2)=2x^2+A(x)^2-2A(x)^3$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $A(x)^3\\equiv A(x^3)$ and $A(x)^2\\equiv x^2+2A(x^3) \\pmod 3$. (ii) The equation $B(x^2+2x^3+2B(x)^2)=3B(x)^2$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $B(x)^2\\equiv x^2+2x^3 \\pmod 9$. (iii) For every $f\\in\\mathbb{Z}[[x]]$ and every integer $k\\ge 0$, $f(x)^{3k}\\equiv f(x^3)^k \\pmod 3$.",
+      "title": "Integral solutions of Hanna's A389475/A389474 equations and their mod 3 and mod 9 congruences"
+    },
+    "zh": {
+      "contribution": "整提升引理通过对角元为负二的系数递推解出方程；由于余项同余于“级数在变量平方处的取值减去级数的平方”，而它在二元域上的形式幂级数环中为零（特征 2 的 Frobenius），分子均为偶数。模 3 同余则由如下事实应用于整系数解得到：模一个素数时，把级数升到该素数次幂，与把变量的同次幂代入级数，结果同余。A389474 级数的模 9 同余，则通过把它写成变量加上变量平方乘以一个商级数，并利用如下恒等式得到：其函数方程中的内层自变量，乘以一加上该内层自变量与商级数在该处取值之积，等于该级数平方的三倍，其中后一因子是整系数单位元。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这些同余式由 Paul D. Hanna 在 OEIS A389475（公式 (4.a) 与 (4.b)）与 A389474（公式 (3) 与 (4)）中猜想。证明使用标准的 Frobenius 自同态（Stacks Project tag 0CC6）。",
+      "motivation": "Paul D. Hanna 的 OEIS 条目 A389475 和 A389474 通过含代入的函数方程定义幂级数，并列出了相应同余式。自然的做法是先确认这些方程确定唯一的整系数级数，再证明这些同余。",
+      "statement": "所有代入均为形式代入（内层级数常数项为零）；若级数属于 $x+x^2\\mathbb{Q}[[x]]$ 则称其为规范化的；$f\\equiv g \\pmod m$ 表示 $f-g$ 的每个系数都被 $m$ 整除。(i) 方程 $A(3x^2)=2x^2+A(x)^2-2A(x)^3$ 在 $\\mathbb{Q}[[x]]$ 中恰有一个规范化解；它属于 $\\mathbb{Z}[[x]]$，并满足 $A(x)^3\\equiv A(x^3)$ 与 $A(x)^2\\equiv x^2+2A(x^3) \\pmod 3$。(ii) 方程 $B(x^2+2x^3+2B(x)^2)=3B(x)^2$ 在 $\\mathbb{Q}[[x]]$ 中恰有一个规范化解；它属于 $\\mathbb{Z}[[x]]$，并满足 $B(x)^2\\equiv x^2+2x^3 \\pmod 9$。(iii) 对每个 $f\\in\\mathbb{Z}[[x]]$ 及每个整数 $k\\ge 0$，有 $f(x)^{3k}\\equiv f(x^3)^k \\pmod 3$。",
+      "title": "Hanna 的 A389475/A389474 方程的整系数解及其模 3、模 9 同余"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-062817-DF59-IntegralSolutionsOfHannaSA389475A389474EquationsAndTheirMod3And",
+  "review_scope": {
+    "boundary_cases": "All coefficients including degree 0 are covered by the congruences. $k=0$ is included in (iii) (both sides $1$). The exceptional degrees 2 and 3 in the mod-9 congruence are retained exactly by the $x^2+2x^3$ term ($[x^2]B^2=1$, $[x^3]B^2=2$). Sharpness (not asserted in the target): $[x^4]B^2=9$, $[x^4](A^3-A(x^3))=3$.",
+    "correspondence": {
+      "conclusion": "(i) (eq:A) has exactly one solution in $x+x^2\\Q[[x]]$, it lies in $\\Z[[x]]$, and $A^3\\equiv A(x^3)$, $A^2\\equiv x^2+2A(x^3)\\pmod 3$. (ii) (eq:B) has exactly one solution in $x+x^2\\Q[[x]]$, it lies in $\\Z[[x]]$, and $B^2\\equiv x^2+2x^3\\pmod 9$. (iii) $f(x)^{3k}\\equiv f(x^3)^k\\pmod3$ for all $f\\in\\Z[[x]]$, $k\\ge 0$.",
+      "correspondence": "`EqA` encodes `A(3x^2)=2x^2+A^2-2A^3` via `pcomp A (C 3 * X ^ 2)` and `EqB` encodes `B(x^2+2x^3+2B^2)=3B^2`. The inner series have zero constant term (for EqB this follows from `Normalized`), so the truncated sum `∑_{k≤n}[x^k]f·[x^n]g^k` in `pcomp` is the true composition. The existence of an integral `A`/`B` whose cast solves the equation, together with uniqueness among normalized rational `f`, is exactly 'exactly one solution in x+x^2Q[[x]], and both belong to Z[[x]]'. The three congruences are stated coefficientwise in Z[[x]] (`CongMod 3 (A^3) (pcomp A (X^3))`, `CongMod 3 (A^2) (X^2 + C 2 * pcomp A (X^3))`, `CongMod 9 (B^2) (X^2 + C 2 * X^3)`). This matches the paper's definition 'difference belongs to m·Z[[x]]'. Part (iii) quantifies over all f ∈ Z[[x]] and all k ∈ ℕ, including k=0, as the source does. The 'In particular' OEIS remarks are consequences and need no separate encoding.",
+      "definitions": "Formal substitution $f(g)$ for $g$ with zero constant term: $[x^n]f(g)=\\sum_{k\\le n}[x^k]f\\,[x^n]g^k$ (the source: all substitutions are formal with inner series of constant coefficient zero; for $f(x^3)$ with arbitrary $f\\in\\Z[[x]]$ the inner series $x^3$ also has zero constant term). Normalized: $f\\in x+x^2\\Q[[x]]$, i.e. $[x^0]f=0$, $[x^1]f=1$. Congruence modulo an integer $m$: the difference lies in $m\\Z[[x]]$, i.e. every coefficient is divisible by $m$. (eq:A): $A(3x^2)=2x^2+A(x)^2-2A(x)^3$. (eq:B): $B(x^2+2x^3+2B(x)^2)=3B(x)^2$.",
+      "hypotheses": "None beyond normalization $A,B=x+O(x^2)$; the Frobenius part holds for every integer power series and every $k\\ge0$.",
+      "reviewer": "site-review-aDDqg9nX4uFL-pDUkGAr81Jk4rAHY6k_eo5q1l9XAik",
+      "scope": "Original curated target direct-93476994acf50040d76bea1c / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "All substitutions are formal (inner series have zero constant term); a series is normalized if it lies in $x+x^2\\mathbb{Q}[[x]]$; $f\\equiv g \\pmod m$ means every coefficient of $f-g$ is divisible by $m$. (i) The equation $A(3x^2)=2x^2+A(x)^2-2A(x)^3$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $A(x)^3\\equiv A(x^3)$ and $A(x)^2\\equiv x^2+2A(x^3) \\pmod 3$. (ii) The equation $B(x^2+2x^3+2B(x)^2)=3B(x)^2$ has exactly one normalized solution in $\\mathbb{Q}[[x]]$; it lies in $\\mathbb{Z}[[x]]$ and satisfies $B(x)^2\\equiv x^2+2x^3 \\pmod 9$. (iii) For every $f\\in\\mathbb{Z}[[x]]$ and every integer $k\\ge 0$, $f(x)^{3k}\\equiv f(x^3)^k \\pmod 3$."
+    },
+    "dependencies": "Lemma (integral lifting, Lemma lem:lift): coefficient recursion $E(f+tx^n)=E(f)-2tx^{n+1}+O(x^{n+2})$ with numerators even since $E(f)\\equiv f(x^2)-f^2\\equiv0$ in $\\mathbb F_2[[x]]$; Frobenius $f(x)^p\\equiv f(x^p)\\pmod p$; for mod 9, writing $B=x+x^2Q$ and $H(1+HQ(H))=3B^2$ with an integral unit.",
+    "domains": "$A,B$ range over $\\Q[[x]]$ for uniqueness; the integral solutions are in $\\Z[[x]]$ (embedded in $\\Q[[x]]$ by coefficientwise cast). $f\\in\\Z[[x]]$ arbitrary, $k\\in\\mathbb N$. Coefficient indices $n\\in\\mathbb N$.",
+    "nonvacuity": "The statement is existential/universal with no hypotheses to fail; the source lists the solutions $A=x+x^2+7x^3+17x^4+147x^5+O(x^6)$ and $B=x+x^2+4x^3+14x^4+104x^5+O(x^6)$, so the existence parts are not vacuous, and the congruences are non-trivial (e.g. $[x^4](A^3-A(x^3))=3$).",
+    "preparer": "site-publication-37bd94bb9cd4bc78be3e2e2e9b5fe7b7a0d7ecb0",
+    "reviewer": "site-review-aDDqg9nX4uFL-pDUkGAr81Jk4rAHY6k_eo5q1l9XAik",
+    "source_sha256": "b80bafc2e7b8f0861111bbf912c17dc3ce1bc013ae95288235769708c53f8e6e",
+    "target_digest": "c4b64522222f285d8db29c2cf5e811d62c42f5b25873ad7df1e3883e456b423f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 50, 51, 59–60, 63, 64, 65, 67, 69",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The congruences were conjectured by Paul D. Hanna in OEIS A389475 (Formulas (4.a) and (4.b)) and A389474 (Formulas (3) and (4)). The proof uses the standard Frobenius endomorphism (Stacks Project tag 0CC6).",
+    "revision": "37bd94bb9cd4bc78be3e2e2e9b5fe7b7a0d7ecb0",
+    "sha256": "b80bafc2e7b8f0861111bbf912c17dc3ce1bc013ae95288235769708c53f8e6e"
+  },
+  "source_digest": "b80bafc2e7b8f0861111bbf912c17dc3ce1bc013ae95288235769708c53f8e6e",
+  "sources": {
+    "README.md": {
+      "sha256": "b80bafc2e7b8f0861111bbf912c17dc3ce1bc013ae95288235769708c53f8e6e"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen PowerSeries\n\n/-- Formal substitution `f(g)` of power series, defined coefficientwise:\n`[x^n] f(g) = ∑_{k ≤ n} [x^k]f · [x^n] g^k`. This is the usual composition\nwhenever `g` has zero coefficient in degree 0 (the source: all substitutions\nare formal, with inner series vanishing at degree zero), which holds at every\nuse below. -/\nnoncomputable def pcomp {R : Type} [CommRing R] (f g : PowerSeries R) : PowerSeries R :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), coeff k f * coeff n (g ^ k)\n\n/-- `f ∈ x + x^2 R[[x]]`. -/\ndef Normalized {R : Type} [CommRing R] (f : PowerSeries R) : Prop :=\n  coeff 0 f = 0 ∧ coeff 1 f = 1\n\n/-- Equation (eq:A): `A(3x^2) = 2x^2 + A(x)^2 - 2A(x)^3`. -/\ndef EqA {R : Type} [CommRing R] (A : PowerSeries R) : Prop :=\n  pcomp A (C (3 : R) * X ^ 2) = C (2 : R) * X ^ 2 + A ^ 2 - C (2 : R) * A ^ 3\n\n/-- Equation (eq:B): `B(x^2 + 2x^3 + 2B(x)^2) = 3B(x)^2`. -/\ndef EqB {R : Type} [CommRing R] (B : PowerSeries R) : Prop :=\n  pcomp B (X ^ 2 + C (2 : R) * X ^ 3 + C (2 : R) * B ^ 2) = C (3 : R) * B ^ 2\n\n/-- Coefficientwise congruence modulo `m` in `ℤ[[x]]`. -/\ndef CongMod (m : ℤ) (f g : PowerSeries ℤ) : Prop :=\n  ∀ n : ℕ, m ∣ coeff n (f - g)\n\ndef wishpool_target_prop : Prop :=\n  -- (eq:A): unique normalized rational solution, integral, with (4.a), (4.b)\n  (∃ A : PowerSeries ℤ, Normalized A ∧\n      EqA (PowerSeries.map (Int.castRingHom ℚ) A) ∧\n      (∀ f : PowerSeries ℚ, Normalized f → EqA f →\n          f = PowerSeries.map (Int.castRingHom ℚ) A) ∧\n      CongMod 3 (A ^ 3) (pcomp A (X ^ 3)) ∧\n      CongMod 3 (A ^ 2) (X ^ 2 + C 2 * pcomp A (X ^ 3))) ∧\n  -- (eq:B): unique normalized rational solution, integral, with (eq:mod9)\n  (∃ B : PowerSeries ℤ, Normalized B ∧\n      EqB (PowerSeries.map (Int.castRingHom ℚ) B) ∧\n      (∀ f : PowerSeries ℚ, Normalized f → EqB f →\n          f = PowerSeries.map (Int.castRingHom ℚ) B) ∧\n      CongMod 9 (B ^ 2) (X ^ 2 + C 2 * X ^ 3)) ∧\n  -- (eq:allpowers)\n  (∀ f : PowerSeries ℤ, ∀ k : ℕ, CongMod 3 (f ^ (3 * k)) ((pcomp f (X ^ 3)) ^ k))\n",
+    "state": "preparing",
+    "target_digest": "c4b64522222f285d8db29c2cf5e811d62c42f5b25873ad7df1e3883e456b423f"
+  },
+  "target_id": "proposition"
+}
