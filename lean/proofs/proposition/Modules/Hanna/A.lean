@@ -1,5 +1,5 @@
 /-
-Adapted from the following Trureturing modules, under Apache-2.0.
+Adapted from the following Trureturing modules, under Apache-2.0. Copyright 2026 The Omega Institute.
 https://github.com/the-omega-institute/trureturing/blob/0af74ea226fea981c85ace7f359bb25456b68058/D5/S1/Recurrence/Invariants/HannaTripleSquareFrobeniusModThree.lean
 The upstream license is at https://github.com/the-omega-institute/trureturing/blob/0af74ea226fea981c85ace7f359bb25456b68058/LICENSE.
 This adaptation keeps the lemmas needed for the registered Hanna target.
